@@ -1,4 +1,5 @@
-import React, { useState, useRef } from "react";
+import React, { useRef, useState } from "react";
+import { toast } from "react-toastify";
 
 const BannerDetails = () => {
   // ── Form State ────────────────────────────────────────────────
@@ -8,24 +9,52 @@ const BannerDetails = () => {
   // ── Media State ───────────────────────────────────────────────
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+
   const imageRef = useRef();
 
-  // ── Toast State ───────────────────────────────────────────────
-  const [toast, setToast] = useState({ show: false, message: "", type: "success" });
-
-  // ── Helpers ───────────────────────────────────────────────────
-  const showToast = (message, type = "success") => {
-    setToast({ show: true, message, type });
-    setTimeout(() => setToast((t) => ({ ...t, show: false })), 3000);
-  };
-
+  // ── Image Upload ──────────────────────────────────────────────
   const handleImageChange = (e) => {
     const file = e.target.files?.[0] || null;
+
     if (!file) return;
+
+    // Validate Image
+    if (!file.type.startsWith("image/")) {
+      toast.error("Only image files are allowed");
+      return;
+    }
+
+    // Validate Size
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be below 5MB");
+      return;
+    }
+
     setImageFile(file);
+
     const reader = new FileReader();
-    reader.onload = (ev) => setImagePreview(ev.target.result);
+
+    reader.onload = (ev) => {
+      setImagePreview(ev.target.result);
+    };
+
     reader.readAsDataURL(file);
+
+    toast.success("Image uploaded successfully");
+  };
+
+  // ── Reset Form ────────────────────────────────────────────────
+  const handleReset = () => {
+    setBannerTitle("");
+    setBannerAltTag("");
+    setImageFile(null);
+    setImagePreview(null);
+
+    if (imageRef.current) {
+      imageRef.current.value = "";
+    }
+
+    toast.info("Form reset successfully");
   };
 
   // ── Submit ────────────────────────────────────────────────────
@@ -33,131 +62,174 @@ const BannerDetails = () => {
     e.preventDefault();
 
     if (!bannerTitle.trim()) {
-      showToast("Please enter a banner title.", "error");
+      toast.error("Please enter banner title");
       return;
     }
 
-    const payload = { bannerTitle, bannerAltTag, imageFile };
+    if (!imageFile) {
+      toast.error("Please upload banner image");
+      return;
+    }
+
+    const payload = {
+      bannerTitle,
+      bannerAltTag,
+      imageFile,
+    };
+
     console.log("Form Payload:", payload);
-    showToast("Banner details saved successfully!");
+
+    toast.success("Banner details saved successfully");
   };
 
-  // ── Reusable Tailwind Classes ─────────────────────────────────
+  // ── Reusable Classes ──────────────────────────────────────────
   const inputCls =
-    "w-full px-3 py-2 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition";
+    "w-full px-4 py-3 text-sm text-gray-700 bg-white border border-gray-300 rounded-2xl outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition";
 
   const labelCls =
-    "block text-xs font-semibold text-gray-600 mb-1.5 tracking-wide";
+    "block text-sm font-semibold text-gray-700 mb-2";
 
   const fileCls =
-    "w-full px-3 py-2 text-sm text-gray-500 bg-gray-50 border border-dashed border-gray-300 rounded-lg cursor-pointer";
+    "w-full text-sm text-gray-500 border border-dashed border-gray-300 rounded-2xl bg-gray-50 file:mr-4 file:border-0 file:bg-blue-50 file:px-4 file:py-3 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer";
 
   const sectionCls =
-    "bg-gray-50 border border-gray-200 rounded-xl p-5 mb-5";
+    "bg-gray-50 border border-gray-200 rounded-3xl p-5 md:p-7 shadow-sm";
 
   return (
-    <div className="w-full min-h-screen bg-gray-100 px-4 py-6">
-      <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
+  
 
-        {/* ── Page Header ── */}
-        <div className="mb-7 pb-5 border-b border-gray-100">
-          <h1 className="text-xl font-bold text-gray-900 mb-1">Banner Details</h1>
-          <p className="text-xs text-gray-400">Manage your about page banner content from here</p>
-        </div>
+          <div className="min-h-screen bg-gray-100 from-gray-100  to-gray-100 px-3 sm:px-5 py-6 md:py-10">
+      <div className="max-w-7xl mx-auto">
+        {/* Main Card */}
+        <div className="border border-gray-200 rounded-2xl md:rounded-3xl shadow-sm overflow-hidden mb-6">
+          {/* Header */}
+          <div className="px-4 sm:px-6 py-5 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">
+              Banner Management
+            </h1>
 
-        <form onSubmit={handleSubmit} noValidate>
-
-          {/* ── Section 1: Banner Info ── */}
-          <div className={sectionCls}>
-            <div className="mb-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-0.5">
-                <span>🏷️</span> Banner Information
-              </p>
-              <p className="text-xs text-gray-400">Set the title and alt tag for the banner</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className={labelCls}>
-                  Banner Title <span className="text-red-500">*</span>
-                </label>
-                <input
-                  className={inputCls}
-                  type="text"
-                  placeholder="e.g. About Us"
-                  value={bannerTitle}
-                  onChange={(e) => setBannerTitle(e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label className={labelCls}>Banner Alt Tag</label>
-                <input
-                  className={inputCls}
-                  type="text"
-                  placeholder="e.g. About us page banner image"
-                  value={bannerAltTag}
-                  onChange={(e) => setBannerAltTag(e.target.value)}
-                />
-              </div>
-            </div>
+            <p className="text-sm text-gray-500 mt-1">
+                Manage your website banner details and image
+            </p>
           </div>
+          
 
-          {/* ── Section 2: Banner Image ── */}
-          <div className={sectionCls}>
-            <div className="mb-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-0.5">
-                <span>🖼️</span> Banner Image
-              </p>
-              <p className="text-xs text-gray-400">Upload the image displayed in the banner area</p>
-            </div>
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="p-4 sm:p-6 md:p-10 space-y-6"
+          >
+            {/* Banner Information */}
+            <div className={sectionCls}>
+              <div className="mb-6">
+                <h2 className="text-xl font-bold text-gray-900">
+                  🏷️ Banner Information
+                </h2>
 
-            <div>
-              <label className={labelCls}>Upload Image</label>
-              <input
-                ref={imageRef}
-                className={fileCls}
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-              />
-              {imagePreview && (
-                <div className="mt-3 rounded-lg overflow-hidden border border-gray-200">
-                  <img
-                    src={imagePreview}
-                    alt="Banner preview"
-                    className="w-full max-h-48 object-cover block"
+                <p className="text-sm text-gray-500 mt-1">
+                  Add banner title and alt tag
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                {/* Banner Title */}
+                <div>
+                  <label className={labelCls}>
+                    Banner Title{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+
+                  <input
+                    className={inputCls}
+                    type="text"
+                    placeholder="Enter banner title"
+                    value={bannerTitle}
+                    onChange={(e) => setBannerTitle(e.target.value)}
                   />
                 </div>
-              )}
-              {imageFile && (
-                <p className="text-xs text-gray-500 mt-1.5">📎 {imageFile.name}</p>
-              )}
+
+                {/* Alt Tag */}
+                <div>
+                  <label className={labelCls}>
+                    Banner Alt Tag
+                  </label>
+
+                  <input
+                    className={inputCls}
+                    type="text"
+                    placeholder="Describe banner image"
+                    value={bannerAltTag}
+                    onChange={(e) => setBannerAltTag(e.target.value)}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
 
-          {/* ── Submit ── */}
-          <div className="flex justify-end mt-2">
-            <button
-              type="submit"
-              className="flex items-center gap-2 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 active:bg-green-800 px-8 py-2.5 rounded-xl transition"
-            >
-              ✓ Save Details
-            </button>
-          </div>
-        </form>
-      </div>
+            {/* Banner Image */}
+            <div className={sectionCls}>
+              <div className="mb-6">
+                <h2 className="text-xl font-bold text-gray-900">
+                  🖼️ Banner Image
+                </h2>
 
-      {/* ── Toast Notification ── */}
-      {toast.show && (
-        <div
-          className={`fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-lg text-sm font-medium text-white z-50 shadow-lg ${
-            toast.type === "error" ? "bg-red-600" : "bg-green-600"
-          }`}
-        >
-          {toast.type === "error" ? "⚠️" : "✓"} {toast.message}
+                <p className="text-sm text-gray-500 mt-1">
+                  Upload banner image for website
+                </p>
+              </div>
+
+              <div className="bg-white border border-gray-200 rounded-3xl p-5">
+                <label className={labelCls}>
+                  Upload Image
+                </label>
+
+                <input
+                  ref={imageRef}
+                  className={fileCls}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                />
+
+                {/* Image Preview */}
+                {imagePreview && (
+                  <div className="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
+                    <img
+                      src={imagePreview}
+                      alt="Banner preview"
+                      className="w-full h-52 sm:h-64 md:h-80 object-cover"
+                    />
+                  </div>
+                )}
+
+                {/* File Name */}
+                {imageFile && (
+                  <div className="mt-4 flex items-center gap-2 bg-blue-50 border border-blue-100 text-blue-700 px-4 py-3 rounded-2xl text-sm">
+                    📎 {imageFile.name}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Buttons */}
+            <div className="flex flex-col sm:flex-row justify-end gap-4">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-8 py-3 rounded-2xl border border-gray-300 bg-white text-gray-700 font-semibold hover:bg-gray-50 transition"
+              >
+                Reset
+              </button>
+
+              <button
+                type="submit"
+                className="px-8 py-3 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg shadow-green-200 transition"
+              >
+                ✓ Save Details
+              </button>
+            </div>
+          </form>
         </div>
-      )}
+      </div>
     </div>
   );
 };

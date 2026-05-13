@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import { toast } from "react-toastify";
 
 const AboutDetails = () => {
   // ── Basic Info State ──────────────────────────────────────────
@@ -11,63 +12,111 @@ const AboutDetails = () => {
   const [cardImageFile, setCardImageFile] = useState(null);
   const [imageAlt, setImageAlt] = useState("");
   const [videoFile, setVideoFile] = useState(null);
+
   const cardImageRef = useRef();
   const videoRef = useRef();
 
   // ── Vision / Mission / Values State ──────────────────────────
-  const [vision, setVision] = useState({ title: "", description: "", image: null });
-  const [mission, setMission] = useState({ title: "", description: "", image: null });
-  const [value, setValue] = useState({ title: "", description: "", image: null });
+  const [vision, setVision] = useState({
+    title: "",
+    description: "",
+    image: null,
+  });
 
-  // ── Counters State ────────────────────────────────────────────
+  const [mission, setMission] = useState({
+    title: "",
+    description: "",
+    image: null,
+  });
+
+  const [value, setValue] = useState({
+    title: "",
+    description: "",
+    image: null,
+  });
+
+  // ── Counter State ─────────────────────────────────────────────
+  const [counterTitle, setCounterTitle] = useState("");
+
   const [counters, setCounters] = useState([
-    { id: 1, title: "", value: "", subtitle: "" },
-    { id: 2, title: "", value: "", subtitle: "" },
-    { id: 3, title: "", value: "", subtitle: "" },
+    {
+      id: 1,
+      value: "",
+      subtitle: "",
+    },
   ]);
 
   // ── Footer State ──────────────────────────────────────────────
   const [footerDesc, setFooterDesc] = useState("");
 
-  // ── Toast State ───────────────────────────────────────────────
-  const [toast, setToast] = useState({ show: false, message: "", type: "success" });
-
-  // ── Helpers ───────────────────────────────────────────────────
-  const showToast = (message, type = "success") => {
-    setToast({ show: true, message, type });
-    setTimeout(() => setToast((t) => ({ ...t, show: false })), 3000);
-  };
-
+  // ── Image Upload ──────────────────────────────────────────────
   const handleCardImage = (e) => {
     const file = e.target.files[0];
+
     if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Only image files are allowed");
+      return;
+    }
+
     setCardImageFile(file);
+
     const reader = new FileReader();
-    reader.onload = (ev) => setCardImagePreview(ev.target.result);
+
+    reader.onload = (event) => {
+      setCardImagePreview(event.target.result);
+    };
+
     reader.readAsDataURL(file);
+
+    toast.success("Image uploaded successfully");
   };
 
+  // ── VMV Image Upload ──────────────────────────────────────────
   const handleVMVImage = (setter, e) => {
     const file = e.target.files[0];
+
     if (!file) return;
-    setter((prev) => ({ ...prev, image: file }));
+
+    setter((prev) => ({
+      ...prev,
+      image: file,
+    }));
+
+    toast.success("Image selected");
   };
 
-  // ── Counters ──────────────────────────────────────────────────
+  // ── Counter Functions ─────────────────────────────────────────
   const addCounter = () => {
     setCounters((prev) => [
       ...prev,
-      { id: Date.now(), title: "", value: "", subtitle: "" },
+      {
+        id: Date.now(),
+        value: "",
+        subtitle: "",
+      },
     ]);
+
+    toast.success("Counter added");
   };
 
   const deleteCounter = (id) => {
-    setCounters((prev) => prev.filter((c) => c.id !== id));
+    setCounters((prev) => prev.filter((item) => item.id !== id));
+
+    toast.success("Counter removed");
   };
 
-  const updateCounter = (id, field, val) => {
+  const updateCounter = (id, field, value) => {
     setCounters((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, [field]: val } : c))
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              [field]: value,
+            }
+          : item
+      )
     );
   };
 
@@ -76,7 +125,7 @@ const AboutDetails = () => {
     e.preventDefault();
 
     if (!aboutTitle.trim()) {
-      showToast("Please enter an about title.", "error");
+      toast.error("Please enter an about title");
       return;
     }
 
@@ -90,394 +139,419 @@ const AboutDetails = () => {
       vision,
       mission,
       value,
+      counterTitle,
       counters,
       footerDesc,
     };
 
-    console.log("Form Payload:", payload);
-    showToast("Details saved successfully!");
+    console.log("Payload:", payload);
+
+    toast.success("About details saved successfully");
   };
 
-  // ── Reusable Tailwind Classes ─────────────────────────────────
+  // ── Tailwind Classes ──────────────────────────────────────────
   const inputCls =
-    "w-full px-3 py-2 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition";
+    "w-full px-4 py-3 text-sm text-gray-700 bg-white border border-gray-300 rounded-2xl outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition";
 
   const textareaCls =
-    "w-full px-3 py-2 text-sm text-gray-800 bg-white border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition resize-y leading-relaxed";
+    "w-full px-4 py-3 text-sm text-gray-700 bg-white border border-gray-300 rounded-2xl outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition resize-none";
 
   const fileCls =
-    "w-full px-3 py-2 text-sm text-gray-500 bg-gray-50 border border-dashed border-gray-300 rounded-lg cursor-pointer";
+    "w-full text-sm text-gray-500 border border-dashed border-gray-300 rounded-2xl bg-gray-50 file:mr-4 file:border-0 file:bg-blue-50 file:px-4 file:py-3 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer";
 
   const labelCls =
-    "block text-xs font-semibold text-gray-600 mb-1.5 tracking-wide";
+    "block text-sm font-semibold text-gray-700 mb-2";
 
   const sectionCls =
-    "bg-gray-50 border border-gray-200 rounded-xl p-5 mb-5";
+    "bg-gray-50 border border-gray-200 rounded-3xl p-5 md:p-7 shadow-sm";
+
+  const cardCls =
+    "bg-white border border-gray-200 rounded-3xl p-5 shadow-sm hover:shadow-md transition";
 
   return (
-    <div className="w-full min-h-screen bg-gray-100 px-4 py-6">
-      <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
+    <div className="min-h-screen bg-gray-100 from-gray-100  to-gray-100 px-3 sm:px-5 py-6 md:py-10">
+      <div className="max-w-7xl mx-auto">
+        {/* Main Card */}
+        <div className="border border-gray-200 rounded-2xl md:rounded-3xl shadow-sm overflow-hidden mb-6">
+          {/* Header */}
+          <div className="px-4 sm:px-6 py-5 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">
+              About Us Management
+            </h1>
 
-        {/* ── Page Header ── */}
-        <div className="mb-4 text-center">
-          <h1 className="text-xl font-bold text-gray-900 mb-1">About Us Details</h1>
-        </div>
-
-        <form onSubmit={handleSubmit} noValidate>
-
-          {/* ── Section 1: Basic Information ── */}
-          <div className={sectionCls}>
-            <div className="mb-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-0.5">
-                <span>📝</span> Basic Information
-              </p>
-              <p className="text-xs text-gray-400">Main headline and description for the about page</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className={labelCls}>
-                  About Title <span className="text-red-500">*</span>
-                </label>
-                <input
-                  className={inputCls}
-                  type="text"
-                  placeholder="e.g. Who we are"
-                  value={aboutTitle}
-                  onChange={(e) => setAboutTitle(e.target.value)}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Subtitle</label>
-                <input
-                  className={inputCls}
-                  type="text"
-                  placeholder="e.g. Building the future together"
-                  value={subtitle}
-                  onChange={(e) => setSubtitle(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className={labelCls}>Description</label>
-              <textarea
-                className={textareaCls}
-                rows={4}
-                placeholder="Write a compelling description of your company..."
-                value={description}
-                maxLength={400}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-              <p className="text-xs text-gray-400 text-right mt-1">{description.length} / 400</p>
-            </div>
+            <p className="text-sm text-gray-500 mt-1">
+              Manage your about section content, counters, mission and media
+            </p>
           </div>
 
-          {/* ── Section 2: Media ── */}
-          <div className={sectionCls}>
-            <div className="mb-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-0.5">
-                <span>🖼️</span> Media
-              </p>
-              <p className="text-xs text-gray-400">Upload images and video for the about page</p>
-            </div>
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="p-4 sm:p-6 md:p-10 space-y-6"
+          >
+            {/* Basic Information */}
+            <div className={sectionCls}>
+            
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className={labelCls}>Card Image</label>
-                <input
-                  ref={cardImageRef}
-                  className={fileCls}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleCardImage}
-                />
-                {cardImagePreview && (
-                  <div className="mt-2 rounded-lg overflow-hidden border border-gray-200">
-                    <img
-                      src={cardImagePreview}
-                      alt="Preview"
-                      className="w-full max-h-36 object-cover block"
-                    />
-                  </div>
-                )}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+                <div>
+                  <label className={labelCls}>
+                    About Title{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    className={inputCls}
+                    placeholder="Enter about title"
+                    value={aboutTitle}
+                    onChange={(e) => setAboutTitle(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelCls}>Subtitle</label>
+
+                  <input
+                    type="text"
+                    className={inputCls}
+                    placeholder="Enter subtitle"
+                    value={subtitle}
+                    onChange={(e) => setSubtitle(e.target.value)}
+                  />
+                </div>
               </div>
 
               <div>
-                <label className={labelCls}>Image Alt Tag</label>
-                <input
-                  className={inputCls}
-                  type="text"
-                  placeholder="Describe the image for accessibility"
-                  value={imageAlt}
-                  onChange={(e) => setImageAlt(e.target.value)}
+                <label className={labelCls}>Description</label>
+
+                <textarea
+                  rows={5}
+                  className={textareaCls}
+                  value={description}
+                  maxLength={400}
+                  placeholder="Write detailed company description..."
+                  onChange={(e) => setDescription(e.target.value)}
                 />
-                <div className="mt-3.5">
-                  <label className={labelCls}>Upload Video</label>
+
+                <div className="flex justify-end mt-2">
+                  <span className="text-xs text-gray-400">
+                    {description.length}/400
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Media */}
+            <div className={sectionCls}>
+              <div className="mb-6">
+                <h2 className="text-xl font-bold text-gray-900">
+                  🖼️ Media Upload
+                </h2>
+
+                <p className="text-sm text-gray-500 mt-1">
+                  Upload company image and video
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                {/* Image */}
+                <div className={cardCls}>
+                  <label className={labelCls}>Upload Card Image</label>
+
                   <input
-                    ref={videoRef}
-                    className={fileCls}
+                    ref={cardImageRef}
                     type="file"
-                    accept="video/*"
-                    onChange={(e) => setVideoFile(e.target.files[0] || null)}
+                    accept="image/*"
+                    className={fileCls}
+                    onChange={handleCardImage}
                   />
-                  {videoFile && (
-                    <p className="text-xs text-gray-500 mt-1.5">📹 {videoFile.name}</p>
+
+                  {cardImagePreview && (
+                    <div className="mt-5 overflow-hidden rounded-2xl border border-gray-200">
+                      <img
+                        src={cardImagePreview}
+                        alt="Preview"
+                        className="w-full h-64 object-cover"
+                      />
+                    </div>
                   )}
                 </div>
-              </div>
-            </div>
-          </div>
 
-          {/* ── Section 3: Vision / Mission / Values ── */}
-          <div className={sectionCls}>
-            <div className="mb-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-0.5">
-                <span>🎯</span> Vision, Mission & Values
-              </p>
-              <p className="text-xs text-gray-400">Define the core pillars of your organization</p>
-            </div>
+                {/* Video + Alt */}
+                <div className={cardCls}>
+                  <div className="mb-5">
+                    <label className={labelCls}>Image Alt Tag</label>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Vision */}
-              <div className="bg-white border border-gray-200 rounded-xl p-4">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-blue-600 mb-3">
-                  👁️ Vision
-                </p>
-                <div className="flex flex-col gap-3">
-                  <div>
-                    <label className={labelCls}>Title</label>
                     <input
-                      className={inputCls}
                       type="text"
-                      placeholder="Vision title"
-                      value={vision.title}
-                      onChange={(e) => setVision((v) => ({ ...v, title: e.target.value }))}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Icon / Image</label>
-                    <input
-                      className={fileCls}
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleVMVImage(setVision, e)}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Description</label>
-                    <textarea
-                      className={textareaCls}
-                      rows={3}
-                      placeholder="Describe your long-term vision..."
-                      value={vision.description}
-                      onChange={(e) => setVision((v) => ({ ...v, description: e.target.value }))}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Mission */}
-              <div className="bg-white border border-gray-200 rounded-xl p-4">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-green-600 mb-3">
-                  🚀 Mission
-                </p>
-                <div className="flex flex-col gap-3">
-                  <div>
-                    <label className={labelCls}>Title</label>
-                    <input
                       className={inputCls}
-                      type="text"
-                      placeholder="Mission title"
-                      value={mission.title}
-                      onChange={(e) => setMission((m) => ({ ...m, title: e.target.value }))}
+                      value={imageAlt}
+                      placeholder="Describe image"
+                      onChange={(e) => setImageAlt(e.target.value)}
                     />
                   </div>
-                  <div>
-                    <label className={labelCls}>Icon / Image</label>
-                    <input
-                      className={fileCls}
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => handleVMVImage(setMission, e)}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Description</label>
-                    <textarea
-                      className={textareaCls}
-                      rows={3}
-                      placeholder="Describe your core mission..."
-                      value={mission.description}
-                      onChange={(e) => setMission((m) => ({ ...m, description: e.target.value }))}
-                    />
-                  </div>
-                </div>
-              </div>
 
-              {/* Values */}
-              <div className="bg-white border border-gray-200 rounded-xl p-4">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-600 mb-3">
-                  💎 Values
-                </p>
-                <div className="flex flex-col gap-3">
                   <div>
-                    <label className={labelCls}>Title</label>
+                    <label className={labelCls}>Upload Video</label>
+
                     <input
-                      className={inputCls}
-                      type="text"
-                      placeholder="Values title"
-                      value={value.title}
-                      onChange={(e) => setValue((v) => ({ ...v, title: e.target.value }))}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Icon / Image</label>
-                    <input
-                      className={fileCls}
+                      ref={videoRef}
                       type="file"
-                      accept="image/*"
-                      onChange={(e) => handleVMVImage(setValue, e)}
+                      accept="video/*"
+                      className={fileCls}
+                      onChange={(e) => {
+                        setVideoFile(e.target.files[0] || null);
+
+                        if (e.target.files[0]) {
+                          toast.success("Video uploaded");
+                        }
+                      }}
                     />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Description</label>
-                    <textarea
-                      className={textareaCls}
-                      rows={3}
-                      placeholder="Describe your core values..."
-                      value={value.description}
-                      onChange={(e) => setValue((v) => ({ ...v, description: e.target.value }))}
-                    />
+
+                    {videoFile && (
+                      <div className="mt-4 bg-green-50 border border-green-200 rounded-2xl px-4 py-3 text-sm text-green-700">
+                        📹 {videoFile.name}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* ── Section 4: Counter Section ── */}
-          <div className={sectionCls}>
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <p className="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-0.5">
-                  <span>📊</span> Counter Section
-                </p>
-                <p className="text-xs text-gray-400">Add stats and milestones to showcase your impact</p>
+            {/* Vision Mission Values */}
+            <div className={sectionCls}>
+              <div className="mb-6">
+                <h2 className="text-xl font-bold text-gray-900">
+                  🎯 Vision, Mission & Values
+                </h2>
               </div>
-              <button
-                type="button"
-                onClick={addCounter}
-                className="flex items-center gap-1.5 text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200 px-3.5 py-2 rounded-lg hover:bg-blue-100 transition"
-              >
-                + Add Counter
-              </button>
-            </div>
 
-            {counters.length === 0 ? (
-              <div className="text-center py-6 text-xs text-gray-400 border border-dashed border-gray-200 rounded-xl">
-                No counters yet — click "+ Add Counter" to get started.
-              </div>
-            ) : (
-              <div className="flex flex-col gap-2.5">
-                {counters.map((counter, index) => (
-                  <div
-                    key={counter.id}
-                    className="bg-white border border-gray-200 rounded-xl px-4 py-3.5"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
-                        Counter {index + 1}
-                      </span>
-                      {counters.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => deleteCounter(counter.id)}
-                          className="text-xs font-medium text-red-600 bg-red-50 px-3 py-1 rounded-md hover:bg-red-100 transition"
-                        >
-                          🗑 Delete
-                        </button>
-                      )}
-                    </div>
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                {[
+                  {
+                    title: "Vision",
+                    emoji: "👁️",
+                    color: "blue",
+                    state: vision,
+                    setter: setVision,
+                  },
+                  {
+                    title: "Mission",
+                    emoji: "🚀",
+                    color: "green",
+                    state: mission,
+                    setter: setMission,
+                  },
+                  {
+                    title: "Values",
+                    emoji: "💎",
+                    color: "amber",
+                    state: value,
+                    setter: setValue,
+                  },
+                ].map((item, index) => (
+                  <div key={index} className={cardCls}>
+                    <h3
+                      className={`text-lg font-bold text-${item.color}-600 mb-5`}
+                    >
+                      {item.emoji} {item.title}
+                    </h3>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="space-y-4">
                       <div>
                         <label className={labelCls}>Title</label>
+
                         <input
-                          className={inputCls}
                           type="text"
-                          placeholder="e.g. Years of experience"
-                          value={counter.title}
-                          onChange={(e) => updateCounter(counter.id, "title", e.target.value)}
+                          className={inputCls}
+                          value={item.state.title}
+                          onChange={(e) =>
+                            item.setter((prev) => ({
+                              ...prev,
+                              title: e.target.value,
+                            }))
+                          }
                         />
                       </div>
+
                       <div>
-                        <label className={labelCls}>Value</label>
+                        <label className={labelCls}>Image</label>
+
                         <input
-                          className={inputCls}
-                          type="text"
-                          placeholder="e.g. 10+"
-                          value={counter.value}
-                          onChange={(e) => updateCounter(counter.id, "value", e.target.value)}
+                          type="file"
+                          accept="image/*"
+                          className={fileCls}
+                          onChange={(e) =>
+                            handleVMVImage(item.setter, e)
+                          }
                         />
                       </div>
+
                       <div>
-                        <label className={labelCls}>Subtitle</label>
-                        <input
-                          className={inputCls}
-                          type="text"
-                          placeholder="e.g. and counting"
-                          value={counter.subtitle}
-                          onChange={(e) => updateCounter(counter.id, "subtitle", e.target.value)}
+                        <label className={labelCls}>Description</label>
+
+                        <textarea
+                          rows={4}
+                          className={textareaCls}
+                          value={item.state.description}
+                          onChange={(e) =>
+                            item.setter((prev) => ({
+                              ...prev,
+                              description: e.target.value,
+                            }))
+                          }
                         />
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
-
-          {/* ── Section 5: Footer Description ── */}
-          <div className={sectionCls}>
-            <div className="mb-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-gray-800 mb-0.5">
-                <span>📄</span> Footer Description
-              </p>
-              <p className="text-xs text-gray-400">A short tagline shown at the bottom of the about page</p>
             </div>
-            <textarea
-              className={textareaCls}
-              rows={3}
-              placeholder="e.g. Trusted by 10,000+ customers worldwide since 2010."
-              value={footerDesc}
-              maxLength={200}
-              onChange={(e) => setFooterDesc(e.target.value)}
-            />
-            <p className="text-xs text-gray-400 text-right mt-1">{footerDesc.length} / 200</p>
-          </div>
 
-          {/* ── Submit ── */}
-          <div className="flex justify-end mt-2">
-            <button
-              type="submit"
-              className="flex items-center gap-2 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 active:bg-green-800 px-8 py-2.5 rounded-xl transition"
-            >
-              ✓ Save Details
-            </button>
-          </div>
-        </form>
-      </div>
+            {/* Counter Section */}
+            <div className={sectionCls}>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    📊 Counter Section
+                  </h2>
 
-      {/* ── Toast Notification ── */}
-      {toast.show && (
-        <div
-          className={`fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-lg text-sm font-medium text-white z-50 shadow-lg ${
-            toast.type === "error" ? "bg-red-600" : "bg-green-600"
-          }`}
-        >
-          {toast.type === "error" ? "⚠️" : "✓"} {toast.message}
+                  <p className="text-sm text-gray-500 mt-1">
+                    Add achievement counters
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={addCounter}
+                  className="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition"
+                >
+                  + Add Counter
+                </button>
+              </div>
+
+              <div className="mb-6">
+                <label className={labelCls}>
+                  Counter Section Title
+                </label>
+
+                <input
+                  type="text"
+                  className={inputCls}
+                  placeholder="Enter section title"
+                  value={counterTitle}
+                  onChange={(e) => setCounterTitle(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-4">
+                {counters.map((counter, index) => (
+                  <div
+                    key={counter.id}
+                    className="bg-white border border-gray-200 rounded-3xl p-5"
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="text-sm font-semibold text-blue-600">
+                        Counter {index + 1}
+                      </div>
+
+                      {counters.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => deleteCounter(counter.id)}
+                          className="px-4 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-sm font-medium transition"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className={labelCls}>Value</label>
+
+                        <input
+                          type="text"
+                          className={inputCls}
+                          placeholder="e.g. 10+"
+                          value={counter.value}
+                          onChange={(e) =>
+                            updateCounter(
+                              counter.id,
+                              "value",
+                              e.target.value
+                            )
+                          }
+                        />
+                      </div>
+
+                      <div>
+                        <label className={labelCls}>Subtitle</label>
+
+                        <input
+                          type="text"
+                          className={inputCls}
+                          placeholder="e.g. Years Experience"
+                          value={counter.subtitle}
+                          onChange={(e) =>
+                            updateCounter(
+                              counter.id,
+                              "subtitle",
+                              e.target.value
+                            )
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Footer Description */}
+            <div className={sectionCls}>
+              <div className="mb-5">
+                <h2 className="text-xl font-bold text-gray-900">
+                  📄 Footer Description
+                </h2>
+              </div>
+
+              <textarea
+                rows={4}
+                className={textareaCls}
+                value={footerDesc}
+                maxLength={200}
+                placeholder="Write footer description..."
+                onChange={(e) => setFooterDesc(e.target.value)}
+              />
+
+              <div className="flex justify-end mt-2">
+                <span className="text-xs text-gray-400">
+                  {footerDesc.length}/200
+                </span>
+              </div>
+            </div>
+
+            {/* Submit */}
+            <div className="flex flex-col sm:flex-row justify-end gap-4">
+              <button
+                type="button"
+                className="px-8 py-3 rounded-2xl border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 font-semibold transition"
+              >
+                Reset
+              </button>
+
+              <button
+                type="submit"
+                className="px-8 py-3 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg shadow-green-200 transition"
+              >
+                ✓ Save Details
+              </button>
+            </div>
+          </form>
         </div>
-      )}
+      </div>
     </div>
   );
 };

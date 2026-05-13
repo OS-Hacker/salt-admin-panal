@@ -16,31 +16,156 @@ const MENU_ITEMS = [
     label: "Apps",
     isTitle: true,
   },
-  {
-    key: "apps-calendar",
-    label: "Calendar",
-    isTitle: false,
-    icon: "mgc_calendar_line",
-    url: "/apps/calendar",
-  },
 
+  // home
   {
-    key: "About-Us",
-    label: "About-Us",
+    key: "Home",
+    label: "Home",
     isTitle: false,
-    icon: "mgc_building_2_line",
+    icon: "mgc_home_3_line",
     children: [
       {
         key: "Banner Details",
         label: "Banner Details",
-        url: "/banner-details",
-        parentKey: "About-Us",
+        url: "/home/banner-details",
+        parentKey: "Home",
       },
       {
-        key: "About-Us Details",
-        label: "About-Us Details",
-        url: "/details",
-        parentKey: "About-Us",
+        key: "Discount Offer",
+        label: "Discount Offer",
+        url: "/home/offer",
+        parentKey: "Home",
+      },
+      {
+        key: "Our Client",
+        label: "Our Client",
+        url: "/home/client",
+        parentKey: "Home",
+      },
+      {
+        key: "Social Media",
+        label: "Social Media",
+        url: "/home/Media",
+        parentKey: "Home",
+      },
+      {
+        key: "Advertising Banner",
+        label: "Advertising Banner",
+        url: "/home/Advertising",
+        parentKey: "Home",
+      },
+    ],
+  },
+
+  // about
+  {
+    key: "about-us",
+    label: "About",
+    isTitle: false,
+    icon: "mgc_information_line",
+
+    children: [
+      {
+        key: "about-banner-details",
+        label: "Banner Details",
+        url: "/about/banner-details",
+        parentKey: "about-us",
+      },
+
+      {
+        key: "about-details",
+        label: "About Details",
+        url: "/about/details",
+        parentKey: "about-us",
+      },
+    ],
+  },
+
+  // product page
+  {
+    key: "Product",
+    label: "Product",
+    isTitle: false,
+    icon: "mgc_box_3_line",
+    url: "/product-details",
+  },
+  // master/category
+  {
+    key: "Master",
+    label: "Master",
+    isTitle: false,
+    icon: "mgc_grid_line",
+    url: "/category-page",
+  },
+
+  // blog
+  {
+    key: "blog",
+    label: "Blog",
+    isTitle: false,
+    icon: "mgc_book_6_line",
+
+    children: [
+      {
+        key: "blog-banner-details",
+        label: "Banner Details",
+        url: "/blog/banner-details",
+        parentKey: "blog",
+      },
+
+      {
+        key: "blog-details",
+        label: "Blog Details",
+        url: "/blog/details",
+        parentKey: "blog",
+      },
+    ],
+  },
+
+  // contect
+  {
+    key: "Contect",
+    label: "Contect",
+    isTitle: false,
+    icon: "mgc_phone_line",
+
+    children: [
+      {
+        key: "contect-banner-details",
+        label: "Banner Details",
+        url: "/contect/banner-details",
+        parentKey: "contect",
+      },
+
+      {
+        key: "contect-details",
+        label: "Contect Details",
+        url: "/contect/details",
+        parentKey: "contect",
+      },
+    ],
+  },
+
+  // FAQ
+  {
+    key: "FAQ",
+    label: "FAQ",
+    isTitle: false,
+    icon: "mgc_question_line",
+
+    children: [
+      {
+        key: "faq-banner-details",
+        label: "Banner Details",
+        url: "/faq/banner-details",
+        parentKey: "faq",
+      },
+
+      {
+        key: "faq-details",
+        label: "FAQ Details",
+        url: "/faq/details",
+        parentKey: "faq",
       },
     ],
   },

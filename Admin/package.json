@@ -59,6 +59,7 @@
     "react-router-dom": "^6.12.1",
     "react-select": "^5.7.3",
     "react-sortablejs": "^6.1.4",
+    "react-toastify": "^11.1.0",
     "react-tooltip": "^5.18.0",
     "redux-saga": "^1.2.3",
     "rsuite": "^5.35.1",

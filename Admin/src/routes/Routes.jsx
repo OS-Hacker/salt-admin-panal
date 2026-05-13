@@ -49,6 +49,7 @@ const AllRoutes = (props) => {
             }
           />
         ))}
+
       </Routes>
     </>
   );

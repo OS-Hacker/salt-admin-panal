@@ -26,13 +26,66 @@ const FileManagerApp = React.lazy(() => import("../pages/apps/FileManager"));
 
 const KanbanApp = React.lazy(() => import("../pages/apps/Kanban"));
 
+// ========================================================
+
+
+// Home Pages
+const HomeBannerDetails = React.lazy(
+  () => import("../pages/apps/Home/BannerDetails"),
+);
+const ClientPage = React.lazy(() => import("../pages/apps/Home/Client"));
+const OfferPage = React.lazy(() => import("../pages/apps/Home/Offer"));
+const SocialMedia = React.lazy(() => import("../pages/apps/Home/SocialMedia"));
+const AdvertisingPage = React.lazy(
+  () => import("../pages/apps/Home/Advertising"),
+);
+
+// About Pages
 const BannerDetails = React.lazy(
   () => import("../pages/apps/about/BannerDetails"),
 );
-
 const AboutDetails = React.lazy(
   () => import("../pages/apps/about/AboutDetails"),
 );
+
+// product page
+const ProductDetails = React.lazy(
+  () => import("../pages/apps/Product/ProductDetails"),
+);
+
+// master/category page
+const CategoryPage = React.lazy(
+  () => import("../pages/apps/Product/CategoryPage"),
+);
+
+// blog
+const BlogBannerDetails = React.lazy(
+  () => import("../pages/apps/blog/BlogBannerDetails"),
+);
+const BlogDetails = React.lazy(() => import("../pages/apps/blog/BlogDetails"));
+
+// contect
+const ContectBannerDetails = React.lazy(
+  () => import("../pages/apps/Contect/ContectBannerDetails"),
+);
+const ContectDetails = React.lazy(
+  () => import("../pages/apps/Contect/ContectDetails"),
+);
+// FAQ
+const FAQPage = React.lazy(
+  () => import("../pages/apps/FAQ/FAQPage"),
+);
+const FAQBanner = React.lazy(
+  () => import("../pages/apps/FAQ/BannerDetails"),
+);
+
+
+
+
+
+
+// =================================================== 
+
 
 // extra pages
 const Starter = React.lazy(() => import("../pages/extra/Starter"));
@@ -188,17 +241,6 @@ const dashboardRoutes = {
   ],
 };
 
-// Apps
-const calendarAppRoutes = {
-  path: "/apps/calendar",
-  name: "Calendar",
-  route: PrivateRoute,
-  roles: ["Admin"],
-  icon: "calendar",
-  element: <CalendarApp />,
-  header: "Apps",
-};
-
 const ticketsAppRoutes = {
   path: "/apps/tickets",
   name: "Tickets",
@@ -229,33 +271,186 @@ const kanbanAppRoutes = {
   header: "Apps",
 };
 
-const projectAppRoutes = {
-  path: "about-us",
-  name: "About-Us",
+// ── Home Routes ───────────────────────────────────────────────
+const homeDetailRoute = {
+  path: "/home",
+  name: "Home",
   route: PrivateRoute,
   roles: ["Admin"],
-  icon: "project",
+  icon: "mgc_home_3_line",
 
   children: [
     {
-      path: "banner-details",
-      name: "banner-details",
-      element: <BannerDetails />,
+      path: "/home/banner-details",
+      name: "Banner Details",
+      element: <HomeBannerDetails />,
+      route: PrivateRoute,
+    },
+
+    {
+      path: "/home/offer",
+      name: "Discount Offer",
+      element: <OfferPage />,
+      route: PrivateRoute,
+    },
+
+    {
+      path: "/home/client",
+      name: "Our Client",
+      element: <ClientPage />,
       route: PrivateRoute,
     },
     {
-      path: "details",
-      name: "details",
+      path: "/home/media",
+      name: "Social Media",
+      element: <SocialMedia />,
+      route: PrivateRoute,
+    },
+
+    {
+      path: "/home/advertising",
+      name: "Advertising Banner",
+      element: <AdvertisingPage />,
+      route: PrivateRoute,
+    },
+  ],
+};
+
+// about routes
+const aboutDetailRoute = {
+  path: "/about",
+  name: "About Us",
+  route: PrivateRoute,
+  roles: ["Admin"],
+  icon: "mgc_information_line",
+
+  children: [
+    {
+      path: "/about/banner-details",
+      name: "Banner Details",
+      element: <BannerDetails />,
+      route: PrivateRoute,
+    },
+
+    {
+      path: "/about/details",
+      name: "About Details",
       element: <AboutDetails />,
       route: PrivateRoute,
     },
   ],
 };
 
+// master page / category page
+const MasterAppRoutes = {
+  path: "/category-page",
+  name: "category-page",
+  route: PrivateRoute,
+  roles: ["Admin"],
+  icon: "mgc_grid_line",
+  element: <CategoryPage />,
+  header: "Apps",
+};
+
+
+// blog page
+const BlogDetailRoute = {
+  path: "/blog",
+  name: "Blog",
+  route: PrivateRoute,
+  roles: ["Admin"],
+  icon: "mgc_book_6_line",
+
+  children: [
+    {
+      path: "/blog/banner-details",
+      name: "Banner Details",
+      element: <BlogBannerDetails />,
+      route: PrivateRoute,
+    },
+
+    {
+      path: "/blog/details",
+      name: "blog Details",
+      element: <BlogDetails />,
+      route: PrivateRoute,
+    },
+  ],
+};
+
+// contect page
+const ContectDetailRoute = {
+  path: "/contect",
+  name: "Contect",
+  route: PrivateRoute,
+  roles: ["Admin"],
+  icon: "mgc_contacts_line",
+
+  children: [
+    {
+      path: "/contect/banner-details",
+      name: "Contect Details",
+      element: <ContectBannerDetails />,
+      route: PrivateRoute,
+    },
+
+    {
+      path: "/contect/details",
+      name: "Contect Details",
+      element: <ContectDetails />,
+      route: PrivateRoute,
+    },
+  ],
+};
+// contect page
+const FAQPageRoute = {
+  path: "/faq",
+  name: "FAQ",
+  route: PrivateRoute,
+  roles: ["Admin"],
+  icon: "mgc_question_line",
+
+  children: [
+    {
+      path: "/faq/banner-details",
+      name: "Faq Details",
+      element: <FAQBanner />,
+      route: PrivateRoute,
+    },
+
+    {
+      path: "/faq/details",
+      name: "FAQ Details",
+      element: <FAQPage />,
+      route: PrivateRoute,
+    },
+  ],
+};
+
+
+
+
+// product page
+const productAppRoutes = {
+  path: "/product-details",
+  name: "product-details",
+  route: PrivateRoute,
+  roles: ["Admin"],
+  icon: "mgc_box_3_line",
+  element: <ProductDetails />,
+  header: "Apps",
+};
+
+
 const appRoutes = [
-  calendarAppRoutes,
+  BlogDetailRoute,
+  ContectDetailRoute,
+  productAppRoutes,
   ticketsAppRoutes,
-  projectAppRoutes,
+  FAQPageRoute,
+  aboutDetailRoute,
+  homeDetailRoute,
+  MasterAppRoutes,
   kanbanAppRoutes,
   fileAppRoutes,
 ];
